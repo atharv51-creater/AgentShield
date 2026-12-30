@@ -40,34 +40,47 @@ agentshield-backend/
 
 ## Quick start
 
-### 1. Clone
+### 1. Clone the redesigned project
 
 ```bash
-git clone https://github.com/Incursion-AgentShield/AgentShield.git
-cd AgentShield/agentshield-backend
+git clone -b feature/aashish-ui/ux https://github.com/Incursion-AgentShield/AgentShield.git
+cd AgentShield
 ```
 
-### 2. Backend (Python)
+### 2. Backend (Python — started separately)
+
+Follow the existing backend setup in `backend/README.md`:
 
 ```bash
 cd backend
-python3 -m venv venv
-source venv/bin/activate
+python -m venv venv
+# Windows: venv\Scripts\activate
+# macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 # edit .env with your keys (GROQ_API_KEY / GEMINI_API_KEY), then:
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload
 ```
 
-### 3. Dashboard
+### 3. Frontend dashboard
+
+From the repository root (`AgentShield/`):
 
 ```bash
-cd ../frontend/dashboard
+cd frontend/dashboard   # or ../frontend/dashboard from backend/
 npm install
-npm run dev -- --port 5173 --host
+npm run dev
 ```
 
-Open **http://localhost:5173** → **Dashboard**.
+`frontend/dashboard/.npmrc` enables `legacy-peer-deps=true` so `npm install` resolves the existing `react-flow-renderer` peer dependency cleanly without extra flags.
+
+Vite prints the local URL (by default **http://localhost:5173**). To point the frontend at a different backend URL, set `VITE_API_BASE` (defaults to `http://localhost:8000`) when starting Vite or in a local `frontend/dashboard/.env` file:
+
+```env
+VITE_API_BASE=http://localhost:8000
+```
+
+First-time visitors start in **Light Theme** by default regardless of OS preference; toggling to Dark or Light persists in `localStorage` (`agentshield-color-scheme`).
 
 Backend health: **http://localhost:8000/health**
 

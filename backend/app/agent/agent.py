@@ -122,6 +122,11 @@ def run_agent(task, shield=True, inbox=None, max_steps=12, policy_path=None,
                     entry["decision"] = "ASK_HUMAN"
                     entry["reason"] = "INTENT: call not necessary for user task"
                     entry["intent_blocked"] = True
+                entry["intent"] = {
+                    "blocked": bool(entry.get("intent_blocked", False)),
+                    "reason": verifier.last_reason,
+                    "risk": verifier.last_risk,
+                }
             entry["explanation"] = explain_decision(entry, caused, provider=provider)
 
             if entry["decision"] != "ALLOW":

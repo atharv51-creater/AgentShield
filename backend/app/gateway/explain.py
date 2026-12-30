@@ -56,6 +56,7 @@ def explain_decision(entry, caused_by_untrusted, provider: Optional[str] = None)
         "trace": entry.get("trace", [])[:6],
         "context": entry.get("context", {}),
         "injection_signal": entry.get("injection", {}),
+        "intent_check": entry.get("intent", {}),
         "counterfactual": caused_by_untrusted,
         "caused_by_untrusted": caused_by_untrusted,
     }

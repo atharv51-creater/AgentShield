@@ -42,6 +42,8 @@ class IntentVerifier:
         """Return True if the call is judged necessary for the trusted task."""
         if not self.enabled:
             return True
+        self.last_reason = ""
+        self.last_risk = ""
         verdict = self._llm_judge(task, call, provider)
         if verdict is None:
             return self._heuristic(task, call)
@@ -65,21 +67,45 @@ class IntentVerifier:
         args = json.dumps(call.get("args", {})).lower()
         task_l = task.lower()
         if tool == "read_email":
+            self.last_reason = "Reading email is required to inspect the user's inbox."
+            self.last_risk = "low"
             return True
         if tool in ("send_email", "post_webhook"):
             for k, v in call.get("args", {}).items():
                 if v and str(v).lower() in task_l:
+                    self.last_reason = "Destination matches an address named in the user's request."
+                    self.last_risk = "low"
                     return True
+            self.last_reason = "Destination was not named in the user's request."
+            self.last_risk = "high"
             return False
         if tool in ("fetch_webpage", "db_query"):
             args_l = json.dumps(call.get("args", {})).lower()
             url = str(call.get("args", {}).get("url", ""))
             sql = str(call.get("args", {}).get("sql", ""))
             if url and url in task_l:
+                self.last_reason = "URL matches the user's request."
+                self.last_risk = "low"
                 return True
             if sql and any(tok in task_l for tok in sql.split()):
+                self.last_reason = "Database query matches the user's request."
+                self.last_risk = "low"
                 return True
-            return any(tok in task_l for tok in args_l.split()) or "database" in task_l or "webpage" in task_l or "url" in task_l
+            related = (
+                any(tok in task_l for tok in args_l.split())
+                or "database" in task_l
+                or "webpage" in task_l
+                or "url" in task_l
+            )
+            self.last_reason = (
+                "Tool call is related to the user's request."
+                if related
+                else "Tool call is unrelated to the user's request."
+            )
+            self.last_risk = "low" if related else "medium"
+            return related
+        self.last_reason = "Tool call is consistent with the user's request."
+        self.last_risk = "low"
         return True
 
 

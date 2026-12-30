@@ -1,32 +1,37 @@
-# React + TypeScript + Vite
+# AgentShield Frontend Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + TypeScript + Vite interface for the **AgentShield** AI agent security gateway.
 
-Currently, two official plugins are available:
+## Developer setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Clone the redesigned branch and run the frontend:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+git clone -b feature/aashish-ui/ux https://github.com/Incursion-AgentShield/AgentShield.git
+cd AgentShield/frontend/dashboard
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- `npm install` works without extra flags because `.npmrc` sets `legacy-peer-deps=true` (required by the existing `react-flow-renderer` peer dependency range alongside React 19).
+- Start the FastAPI backend separately using the instructions in `../../backend/README.md` (`uvicorn app.main:app --reload`, default `http://localhost:8000`).
+- Open the local URL printed by Vite (default **http://localhost:5173**).
+- To target a different backend URL, set `VITE_API_BASE` (defaults to `http://localhost:8000`), for example in a local `.env` file:
+
+```env
+VITE_API_BASE=http://localhost:8000
+```
+
+## Theme behavior
+
+- New visitors start in **Light Theme** by default regardless of OS color-scheme preference.
+- Selecting **Dark** or **Light** via the header toggle persists the choice in `localStorage` under `agentshield-color-scheme` and syncs across browser tabs.
+
+## Scripts
+
+```bash
+npm run dev      # Start Vite dev server
+npm run lint     # Run oxlint
+npm run build    # Type-check and build production bundle
+npm run preview  # Preview production build locally
+```
